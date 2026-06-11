@@ -1,0 +1,2272 @@
+/* # GLOBAL PAGE SETUP: removes browser scrolling/zooming so the canvas behaves like a real fullscreen mobile game. */
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #111;
+    font-family: Arial, Helvetica, sans-serif;
+    touch-action: none;
+  }
+  #gameWrap {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at center, #203020 0%, #050805 100%);
+  }
+  canvas {
+    width: 100vw;
+    height: 100vh;
+    display: block;
+    background: #27822f;
+    touch-action: none;
+  }
+  .screen {
+    position: fixed;
+    inset: 0;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    overflow: auto;
+    padding: max(16px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+    color: white;
+    text-align: center;
+    background: radial-gradient(circle at center, rgba(35,80,35,.96), rgba(0,0,0,.96));
+    z-index: 10;
+  }
+  h1 {
+    font-size: clamp(34px, 8vw, 72px);
+    margin: 0;
+    letter-spacing: 2px;
+    text-shadow: 0 4px 18px rgba(0,0,0,.7);
+  }
+  h2 {
+    margin: 0;
+    font-size: clamp(19px, 3vw, 26px);
+  }
+  .subtitle {
+    opacity: .92;
+    font-size: clamp(14px, 2.5vw, 20px);
+    max-width: 780px;
+    line-height: 1.45;
+    padding: 0 20px;
+  }
+  button {
+    border: 0;
+    border-radius: 18px;
+    padding: 16px 30px;
+    font-size: 20px;
+    font-weight: 800;
+    color: white;
+    box-shadow: 0 10px 25px rgba(0,0,0,.3);
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  #playBtn { background: linear-gradient(#18dc5f, #0b9739); font-size: clamp(24px, 5vw, 42px); min-width: 240px; }
+  #shopBtn { background: linear-gradient(#fff15a, #d6a800); color: #2a1e00; font-size: clamp(19px, 3.5vw, 28px); min-width: 240px; }
+  #trainingBtn { background: linear-gradient(#58ddff, #1971a8); color: #031923; font-size: clamp(17px, 3vw, 24px); min-width: 240px; }
+  #codesBtn { background: linear-gradient(#555, #1d1d1d); color: #ffffff; font-size: clamp(16px, 2.8vw, 22px); min-width: 240px; }
+  #configBtn {
+    position: absolute;
+    top: max(12px, env(safe-area-inset-top));
+    right: max(12px, env(safe-area-inset-right));
+    min-width: 0;
+    padding: 10px 14px;
+    border-radius: 14px;
+    background: linear-gradient(#f5f7ff, #92a8c9);
+    color: #102036;
+    font-size: 14px;
+    z-index: 2;
+  }
+  .modeBtn { min-width: 260px; background: linear-gradient(#2b7dff, #163a93); }
+  .modeBtn.alt { background: linear-gradient(#ff9a21, #b75000); }
+  .smallBtn { background: linear-gradient(#444, #222); font-size: 15px; padding: 10px 18px; border-radius: 12px; }
+  .configPanel {
+    width: min(92vw, 720px);
+    display: grid;
+    gap: 12px;
+    background: rgba(8,14,18,.56);
+    border: 1px solid rgba(255,255,255,.16);
+    border-radius: 18px;
+    padding: 14px;
+    box-shadow: 0 18px 46px rgba(0,0,0,.35);
+  }
+  .configSection {
+    display: grid;
+    gap: 9px;
+    text-align: left;
+    background: rgba(255,255,255,.07);
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 12px;
+    padding: 12px;
+  }
+  .configSectionTitle {
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: .6px;
+    text-transform: uppercase;
+    color: #ffe46a;
+  }
+  .configActions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .configOptionBtn {
+    min-width: 92px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    font-size: 12px;
+    background: linear-gradient(#44515c,#1e252d);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,.12);
+    opacity: .76;
+  }
+  .configOptionBtn.selected {
+    opacity: 1;
+    color: #06130f;
+    background: linear-gradient(#8fffd0,#39aa87);
+    outline: 2px solid rgba(255,228,106,.75);
+  }
+  .configToggleRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 14px;
+    line-height: 1.35;
+  }
+  .configToggleRow small {
+    display: block;
+    opacity: .76;
+    margin-top: 2px;
+  }
+  .configSwitch {
+    min-width: 72px;
+    padding: 8px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    background: linear-gradient(#58616b,#222a32);
+  }
+  .configSwitch.on {
+    color: #082415;
+    background: linear-gradient(#91ffbd,#1cbb66);
+  }
+  .difficultyRow {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 92vw;
+  }
+  .difficultyBtn, .fieldBtn {
+    min-width: 118px;
+    font-size: 16px;
+    padding: 12px 17px;
+    border-radius: 14px;
+    background: linear-gradient(#5c6b78, #232d35);
+    opacity: .78;
+  }
+  .difficultyBtn.selected, .fieldBtn.selected {
+    outline: 3px solid #ffe35d;
+    opacity: 1;
+    transform: translateY(-1px);
+  }
+  .difficultyHint {
+    min-height: 24px;
+    font-size: 14px;
+    opacity: .9;
+    max-width: 760px;
+    padding: 0 18px;
+  }
+
+  #controls {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 4;
+    display: none;
+  }
+  #joystickBase {
+    position: absolute;
+    left: 34px;
+    bottom: 36px;
+    width: 130px;
+    height: 130px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.13);
+    outline: 3px solid rgba(255,255,255,.26);
+    pointer-events: auto;
+  }
+  #joystickKnob {
+    position: absolute;
+    left: 40px;
+    top: 40px;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.76);
+    box-shadow: 0 5px 18px rgba(0,0,0,.45);
+  }
+  #buttonCluster {
+    position: absolute;
+    right: 28px;
+    bottom: 30px;
+    display: flex;
+    gap: 26px;
+    align-items: flex-end;
+    pointer-events: auto;
+  }
+  #dribbleStack {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    align-items: center;
+  }
+  #passRunRow {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    justify-content: center;
+  }
+  #emojiPalette {
+    position: absolute;
+    right: 24px;
+    bottom: 132px;
+    display: none;
+    grid-template-columns: repeat(4, 42px);
+    gap: 8px;
+    pointer-events: auto;
+    background: rgba(0,0,0,.58);
+    border: 1px solid rgba(255,255,255,.18);
+    border-radius: 16px;
+    padding: 10px;
+    box-shadow: 0 10px 28px rgba(0,0,0,.35);
+  }
+  .emojiChoiceBtn {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    padding: 0;
+    font-size: 22px;
+    background: rgba(255,255,255,.93);
+    color: #111;
+    box-shadow: 0 5px 14px rgba(0,0,0,.25);
+  }
+  /* # MATCH ACTION BUTTONS: smaller visual circles; ::before keeps the invisible touch area large. */
+  .actionBtn {
+    width: 74px;
+    height: 74px;
+    border-radius: 50%;
+    padding: 0;
+    font-size: 12px;
+    display: grid;
+    place-items: center;
+    user-select: none;
+    position: relative;
+    touch-action: none;
+    -webkit-user-select: none;
+  }
+  .actionBtn::before {
+    content: "";
+    position: absolute;
+    inset: -38px;
+    border-radius: 50%;
+  }
+  .actionBtn.cooling {
+    filter: grayscale(.45) brightness(.76);
+  }
+  .miniActionBtn {
+    width: 56px;
+    height: 36px;
+    border-radius: 15px;
+    font-size: 10px;
+    background: linear-gradient(#5fffc8, #08795a);
+    color: #00251a;
+  }
+  .miniActionBtn::before {
+    inset: -24px;
+    border-radius: 24px;
+  }
+  #passBtn, #runBtn {
+    width: 74px;
+    height: 74px;
+    border-radius: 50%;
+    font-size: 12px;
+  }
+  #passBtn::before, #runBtn::before {
+    inset: -38px;
+    border-radius: 50%;
+  }
+  #passBtn {
+    background: linear-gradient(#5fffc8, #08795a);
+    color: #00251a;
+  }
+  #runBtn {
+    background: linear-gradient(#ffffff, #7fd2ff);
+    color: #062336;
+  }
+  #runBtn.pressed {
+    transform: translateY(1px) scale(.97);
+    filter: brightness(.95);
+  }
+
+  #coinBanner {
+    background: rgba(0,0,0,.42);
+    border: 1px solid rgba(255,255,255,.22);
+    border-radius: 999px;
+    padding: 8px 16px;
+    font-weight: 900;
+    color: #ffe46a;
+    box-shadow: 0 6px 18px rgba(0,0,0,.25);
+  }
+  #debugToolsBtn {
+    position: fixed;
+    left: 12px;
+    top: 58px;
+    z-index: 85;
+    display: none;
+    min-width: 86px;
+    padding: 9px 12px;
+    border-radius: 12px;
+    background: linear-gradient(#252c35, #090d12);
+    color: #8fffd0;
+    border: 1px solid rgba(143,255,208,.55);
+    font-size: 13px;
+    font-weight: 900;
+  }
+  #debugMenuOverlay {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0,0,0,.55);
+    padding: 18px;
+    box-sizing: border-box;
+  }
+  #debugMenuPanel {
+    width: min(94vw, 840px);
+    max-height: min(88vh, 720px);
+    overflow: auto;
+    background: rgba(12,18,24,.98);
+    color: #fff;
+    border: 1px solid rgba(143,255,208,.35);
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.5);
+  }
+  .debugMenuHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .debugSection {
+    border-top: 1px solid rgba(255,255,255,.14);
+    padding-top: 12px;
+    margin-top: 12px;
+  }
+  .debugGrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 14px;
+    font-size: 13px;
+  }
+  .debugRow {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    background: rgba(255,255,255,.06);
+    border-radius: 8px;
+    padding: 7px 9px;
+  }
+  .debugActions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+  .debugNumberControls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .debugNumberControl {
+    display: grid;
+    grid-template-columns: minmax(88px, 1fr) 58px 34px 34px;
+    gap: 6px;
+    align-items: center;
+    background: rgba(255,255,255,.06);
+    border-radius: 8px;
+    padding: 7px;
+    font-size: 12px;
+  }
+  .debugNumberControl b {
+    color: #ffe46a;
+    text-align: right;
+  }
+  .debugMiniBtn {
+    border-radius: 10px;
+    padding: 8px 10px;
+    font-size: 12px;
+    font-weight: 900;
+    color: #06130f;
+    background: linear-gradient(#8fffd0, #38a986);
+  }
+  .debugMiniBtn.selected {
+    outline: 2px solid #ffe46a;
+    filter: brightness(1.08);
+  }
+  .debugMiniBtn.warn {
+    background: linear-gradient(#ffe46a, #d09a19);
+  }
+  .debugShotLab {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+    font-size: 12px;
+    overflow: hidden;
+    border-radius: 8px;
+  }
+  .debugShotLab th,
+  .debugShotLab td {
+    padding: 7px 8px;
+    border: 1px solid rgba(255,255,255,.12);
+    background: rgba(255,255,255,.05);
+    text-align: right;
+    white-space: nowrap;
+  }
+  .debugShotLab th:first-child,
+  .debugShotLab td:first-child {
+    text-align: left;
+    color: #ffe46a;
+  }
+  @media (max-width: 620px) {
+    .debugNumberControls {
+      grid-template-columns: 1fr;
+    }
+  }
+  .shopTopBar {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    max-width: 92vw;
+  }
+  .shopGoldPill {
+    background: rgba(0,0,0,.42);
+    color: #ffe46a;
+    border: 1px solid rgba(255,255,255,.22);
+    border-radius: 999px;
+    padding: 8px 14px;
+    font-weight: 900;
+  }
+  .shopPreviewWrap {
+    width: min(92vw, 360px);
+    min-height: 190px;
+    display: grid;
+    place-items: center;
+    margin-top: -6px;
+    background: radial-gradient(circle at 50% 42%, rgba(255,255,255,.15), rgba(0,0,0,.34));
+    border: 1px solid rgba(255,255,255,.18);
+    border-radius: 18px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 12px 28px rgba(0,0,0,.22);
+  }
+  #shopPlayerPreview {
+    width: min(52vw, 180px);
+    height: min(52vw, 180px);
+    display: block;
+  }
+  .shopContent {
+    width: min(94vw, 760px);
+    max-height: min(64vh, 520px);
+    overflow: auto;
+    padding: 4px 8px 10px;
+    box-sizing: border-box;
+  }
+  .shopItemGrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(160px, 1fr));
+    gap: 12px;
+    width: 100%;
+  }
+  .shopItemBtn {
+    min-height: 70px;
+    border-radius: 16px;
+    padding: 12px 14px;
+    font-size: 15px;
+    line-height: 1.25;
+    color: #fff;
+    background: linear-gradient(#576777, #26323d);
+    text-align: left;
+    position: relative;
+  }
+  .shopItemBtn.selected {
+    outline: 3px solid #ffe35d;
+    background: linear-gradient(#23863b, #0d4d24);
+  }
+  .shopItemBtn.locked {
+    background: linear-gradient(#7b5b22, #38280d);
+  }
+  .shopForm {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    align-items: center;
+    width: min(90vw, 460px);
+    margin: 0 auto;
+    background: rgba(0,0,0,.32);
+    border: 1px solid rgba(255,255,255,.16);
+    border-radius: 18px;
+    padding: 18px;
+    box-sizing: border-box;
+  }
+  .shopInput {
+    width: min(78vw, 330px);
+    box-sizing: border-box;
+    padding: 13px 15px;
+    border-radius: 14px;
+    border: 2px solid rgba(255,255,255,.22);
+    background: rgba(255,255,255,.92);
+    color: #111;
+    font-size: 21px;
+    font-weight: 800;
+    text-align: center;
+    outline: none;
+  }
+  .swatchRow {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-top: 8px;
+  }
+  .swatch {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2px solid rgba(255,255,255,.75);
+    display: inline-block;
+    box-shadow: 0 2px 8px rgba(0,0,0,.35);
+  }
+  .hairPreviewCanvas {
+    width: 72px;
+    height: 72px;
+    display: block;
+    margin: 8px auto 6px;
+    background: rgba(255,255,255,.10);
+    border: 1px solid rgba(255,255,255,.18);
+    border-radius: 14px;
+  }
+
+  .shopGrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(150px, 230px));
+    gap: 14px;
+    width: min(92vw, 520px);
+  }
+  .shopCategoryBtn {
+    min-height: 72px;
+    border-radius: 18px;
+    font-size: 18px;
+    background: linear-gradient(#f0d74f, #9f7410);
+    color: #211600;
+  }
+  .shopCategoryBtn.wide {
+    grid-column: 1 / -1;
+  }
+  .codePanel {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    align-items: center;
+    width: min(88vw, 420px);
+    background: rgba(0,0,0,.35);
+    border: 1px solid rgba(255,255,255,.18);
+    border-radius: 18px;
+    padding: 18px;
+  }
+  #codeInput {
+    width: min(78vw, 330px);
+    box-sizing: border-box;
+    padding: 14px 16px;
+    border-radius: 14px;
+    border: 2px solid rgba(255,255,255,.22);
+    background: rgba(255,255,255,.92);
+    color: #111;
+    font-size: 22px;
+    font-weight: 800;
+    text-align: center;
+    outline: none;
+  }
+  #codeStatus {
+    min-height: 20px;
+    opacity: .95;
+    font-size: 14px;
+  }
+  .statViewerPanel {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    box-sizing: border-box;
+    background: rgba(255,255,255,.08);
+    border: 1px solid rgba(255,255,255,.15);
+    border-radius: 16px;
+    padding: 12px;
+    text-align: left;
+  }
+  .mainMenuStatsPanel {
+    width: min(90vw, 430px);
+    max-height: min(42vh, 330px);
+    overflow: auto;
+    background: rgba(0,0,0,.34);
+  }
+  .statViewerTitle {
+    font-weight: 900;
+    text-align: center;
+    color: #ffe46a;
+    font-size: 15px;
+  }
+  .statSummaryGrid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .statFaceBtn {
+    min-width: 0;
+    padding: 9px 7px;
+    border-radius: 12px;
+    font-size: 12px;
+    background: linear-gradient(#4d5b69, #202b35);
+    color: #fff;
+    box-shadow: 0 5px 13px rgba(0,0,0,.25);
+  }
+  .statFaceBtn.selected {
+    outline: 2px solid #ffe35d;
+    background: linear-gradient(#1fb554, #0d5b2e);
+  }
+  .statSubPanel {
+    background: rgba(0,0,0,.28);
+    border-radius: 13px;
+    padding: 10px;
+    border: 1px solid rgba(255,255,255,.10);
+  }
+  .statSubTitle {
+    font-weight: 900;
+    font-size: 13px;
+    margin-bottom: 7px;
+    color: #ffffff;
+  }
+  .statSubRow {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 12px;
+    padding: 4px 0;
+    border-bottom: 1px solid rgba(255,255,255,.08);
+  }
+  .statSubRow:last-child { border-bottom: 0; }
+  .statSubName { opacity: .9; }
+  .statSubValue { font-weight: 900; color: #ffe46a; }
+
+  /* # STATS HUB MODAL: centered mobile-safe overlay opened by the existing Player Stats button. */
+  #statsHubOverlay {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    padding: max(14px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    background: rgba(0,0,0,.68);
+    color: #fff;
+    pointer-events: auto;
+  }
+  .statsHubModal {
+    width: min(94vw, 520px);
+    max-height: min(90vh, 720px);
+    overflow: hidden;
+    box-sizing: border-box;
+    border-radius: 22px;
+    border: 1px solid rgba(255,255,255,.20);
+    background: linear-gradient(180deg, rgba(31,104,202,.96), rgba(7,38,98,.98));
+    box-shadow: 0 22px 70px rgba(0,0,0,.58);
+    display: flex;
+    flex-direction: column;
+  }
+  .statsHubHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 14px 16px 10px;
+    border-bottom: 1px solid rgba(255,255,255,.14);
+  }
+  .statsHubTitle {
+    font-weight: 900;
+    color: #ffe46a;
+    font-size: 19px;
+    text-align: left;
+  }
+  .statsHubClose {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    padding: 0;
+    font-size: 22px;
+    line-height: 1;
+    background: rgba(0,0,0,.38);
+    color: #fff;
+    box-shadow: none;
+  }
+  .statsHubBody {
+    overflow: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding: 16px;
+  }
+  .statsHubMenu {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    align-items: center;
+    padding: 20px 0 12px;
+  }
+  .statsHubBigBtn {
+    width: min(82vw, 340px);
+    min-height: 76px;
+    border-radius: 18px;
+    font-size: 24px;
+    background: linear-gradient(#f7d95b, #b88713);
+    color: #1b1300;
+  }
+  .statsHubBackBtn, .statsHubMoreBtn {
+    background: linear-gradient(#ffffff, #8dcfff);
+    color: #062336;
+    font-size: 15px;
+    border-radius: 12px;
+    padding: 10px 16px;
+  }
+  .playerCardShell {
+    margin: 0 auto;
+    width: min(82vw, 330px);
+    border-radius: 22px;
+    padding: 14px;
+    box-sizing: border-box;
+    background: linear-gradient(145deg, #f9df80, #af7d12 62%, #6d4706);
+    color: #241600;
+    box-shadow: inset 0 2px 0 rgba(255,255,255,.38), 0 14px 34px rgba(0,0,0,.35);
+    text-align: center;
+  }
+  .playerCardTop {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    font-weight: 900;
+  }
+  .playerCardOvr { font-size: 34px; line-height: 1; }
+  .playerCardName {
+    font-size: 19px;
+    font-weight: 900;
+    margin: 8px 0 10px;
+    overflow-wrap: anywhere;
+  }
+  #statsPlayerPreview {
+    display: block;
+    margin: 0 auto 10px;
+    width: 132px;
+    height: 132px;
+  }
+  .playerCardStats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .playerCardStatBtn {
+    min-width: 0;
+    min-height: 46px;
+    padding: 8px;
+    border-radius: 12px;
+    font-size: 17px;
+    background: rgba(255,255,255,.86);
+    color: #251700;
+    box-shadow: 0 5px 12px rgba(0,0,0,.18);
+  }
+  .statsSubPanel, .gameStatsPanel {
+    background: rgba(0,0,0,.24);
+    border: 1px solid rgba(255,255,255,.14);
+    border-radius: 16px;
+    padding: 12px;
+    margin-top: 12px;
+  }
+  .statsRows {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .statsDataRow {
+    display: flex;
+    justify-content: space-between;
+    gap: 14px;
+    align-items: center;
+    min-height: 30px;
+    padding: 7px 9px;
+    border-radius: 10px;
+    background: rgba(255,255,255,.09);
+    font-size: 13px;
+  }
+  .statsDataValue {
+    color: #ffe46a;
+    font-weight: 900;
+    text-align: right;
+  }
+  .gameStatsGrid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .statsProgressTrack {
+    width: 100%;
+    height: 12px;
+    border-radius: 999px;
+    background: rgba(0,0,0,.38);
+    overflow: hidden;
+    margin: 7px 0 12px;
+  }
+  .statsProgressFill {
+    height: 100%;
+    background: linear-gradient(90deg, #ffe46a, #64ff8c);
+  }
+  .statsDetailList {
+    max-height: min(58vh, 430px);
+    overflow: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding-right: 3px;
+  }
+  @media (max-width: 420px) {
+    .statsHubTitle { font-size: 17px; }
+    .statsHubBigBtn { min-height: 66px; font-size: 21px; }
+    .gameStatsGrid { grid-template-columns: 1fr; }
+    .playerCardStats { gap: 7px; }
+  }
+  #shootBtn { background: linear-gradient(#ffd94d, #c97700); color: #201500; }
+  #dribbleBtn { background: linear-gradient(#b573ff, #56218f); }
+  /* # IN-GAME TOP UI: the old Menu button is hidden; Pause now owns the top-left spot and opens the pause menu. */
+  #backBtn {
+    display: none;
+    position: absolute;
+    left: 16px;
+    top: 16px;
+    pointer-events: auto;
+  }
+  #pauseBtn {
+    position: absolute;
+    left: 16px;
+    top: 14px;
+    pointer-events: auto;
+    background: rgba(0,0,0,.48);
+    border: 1px solid rgba(255,255,255,.18);
+    font-size: 12px;
+    padding: 7px 11px;
+    border-radius: 10px;
+  }
+  #fullscreenBtn {
+    position: absolute;
+    left: 86px;
+    top: 14px;
+    pointer-events: auto;
+    background: rgba(0,0,0,.42);
+    border: 1px solid rgba(255,255,255,.16);
+    font-size: 11px;
+    padding: 7px 10px;
+    border-radius: 10px;
+  }
+  #modeLabel {
+    position: absolute;
+    right: 12px;
+    top: 12px;
+    color: white;
+    background: rgba(0,0,0,.40);
+    border: 1px solid rgba(255,255,255,.14);
+    border-radius: 9px;
+    padding: 5px 8px;
+    font-weight: 800;
+    font-size: 10.5px;
+    max-width: min(58vw, 410px);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #message {
+    position: fixed;
+    left: 50%;
+    top: 80px;
+    transform: translateX(-50%);
+    color: white;
+    background: rgba(0,0,0,.62);
+    border: 1px solid rgba(255,255,255,.2);
+    border-radius: 14px;
+    padding: 10px 16px;
+    max-width: min(90vw, 740px);
+    text-align: center;
+    z-index: 6;
+    display: none;
+    pointer-events: none;
+    font-size: 14px;
+    line-height: 1.35;
+  }
+  @media (max-width: 700px) {
+    .screen { gap: 13px; }
+    #joystickBase { left: 18px; bottom: 24px; width: 112px; height: 112px; }
+    #joystickKnob { width: 44px; height: 44px; left: 34px; top: 34px; }
+    .actionBtn { width: 62px; height: 62px; font-size: 9px; }
+    .actionBtn::before { inset: -34px; }
+    #buttonCluster { right: 16px; bottom: 22px; gap: 20px; }
+    .miniActionBtn { width: 50px; height: 32px; font-size: 9px; }
+    #passRunRow { gap: 12px; }
+    #passBtn, #runBtn { width: 62px; height: 62px; font-size: 9px; border-radius: 50%; }
+    #passBtn::before, #runBtn::before { inset: -34px; border-radius: 50%; }
+    #passRunRow { gap: 8px; }
+    .shopItemGrid { grid-template-columns: 1fr; }
+    .difficultyBtn { min-width: 96px; padding: 10px 13px; }
+    .shopGrid { grid-template-columns: 1fr; width: min(88vw, 360px); }
+    .shopCategoryBtn.wide { grid-column: auto; }
+  }
+
+  #landingScreen {
+    background: radial-gradient(circle at 50% 42%, rgba(50,120,55,.98), rgba(4,14,6,.98));
+    gap: 28px;
+  }
+  #landingScreen h1 {
+    font-size: clamp(42px, 9vw, 88px);
+    letter-spacing: 4px;
+  }
+  #initialPlayBtn {
+    min-width: min(72vw, 340px);
+    padding: 19px 42px;
+    border-radius: 999px;
+    font-size: clamp(26px, 6vw, 44px);
+    background: linear-gradient(180deg, #68ff8f 0%, #20d354 42%, #07852e 100%);
+    box-shadow: 0 18px 42px rgba(0,0,0,.38), inset 0 2px 0 rgba(255,255,255,.36);
+    transform: translateY(0);
+    transition: transform .12s ease, filter .12s ease;
+  }
+  #initialPlayBtn:active { transform: translateY(2px) scale(.985); filter: brightness(.94); }
+  .setupPanel, .statAllocator {
+    width: min(94vw, 760px);
+    max-height: min(70vh, 560px);
+    overflow: auto;
+    background: rgba(0,0,0,.32);
+    border: 1px solid rgba(255,255,255,.18);
+    border-radius: 22px;
+    padding: 18px;
+    box-sizing: border-box;
+  }
+  .setupGrid, .trainingGrid, .statGrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(140px, 1fr));
+    gap: 12px;
+    width: min(94vw, 720px);
+  }
+  .setupGrid { width: 100%; }
+  .setupOptionBtn, .trainingOptionBtn {
+    min-height: 58px;
+    border-radius: 16px;
+    padding: 10px 12px;
+    font-size: 15px;
+    background: linear-gradient(#5b6878, #26313b);
+    color: #fff;
+    text-align: center;
+  }
+  .setupOptionBtn.selected {
+    outline: 3px solid #ffe35d;
+    background: linear-gradient(#22a64c, #0b5328);
+  }
+  .setupSectionTitle {
+    margin: 14px 0 8px;
+    font-weight: 900;
+    opacity: .95;
+  }
+  .setupColorLine {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .setupColorChip {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2px solid rgba(255,255,255,.78);
+    box-shadow: 0 2px 8px rgba(0,0,0,.35);
+  }
+  .pointsPill {
+    display: inline-block;
+    background: rgba(0,0,0,.45);
+    color: #ffe46a;
+    border: 1px solid rgba(255,255,255,.22);
+    border-radius: 999px;
+    padding: 8px 16px;
+    font-weight: 900;
+    margin-bottom: 12px;
+  }
+  .statRow {
+    display: grid;
+    grid-template-columns: 1fr auto auto auto;
+    gap: 10px;
+    align-items: center;
+    background: rgba(255,255,255,.08);
+    border: 1px solid rgba(255,255,255,.13);
+    border-radius: 16px;
+    padding: 10px 12px;
+    font-weight: 900;
+  }
+  .statAdjustBtn {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    padding: 0;
+    font-size: 24px;
+    background: linear-gradient(#efefef, #999);
+    color: #111;
+  }
+  #statSetupStatus, #setupStatus, #trainingStatus {
+    min-height: 20px;
+    font-size: 14px;
+    opacity: .95;
+  }
+  @media (max-width: 700px) {
+    .setupGrid, .trainingGrid, .statGrid { grid-template-columns: 1fr; }
+    .statRow { grid-template-columns: 1fr auto auto auto; gap: 7px; }
+    .statAdjustBtn { width: 36px; height: 36px; }
+  }
+
+  /* # PAUSE MENU OVERLAY: only appears after tapping Pause, keeping the live screen clean during play. */
+  #pauseMenu {
+    z-index: 12;
+    background: rgba(0,0,0,.58);
+    backdrop-filter: blur(3px);
+  }
+  .pauseCard {
+    width: min(88vw, 390px);
+    padding: 22px;
+    border-radius: 22px;
+    background: rgba(10,20,14,.88);
+    border: 1px solid rgba(255,255,255,.18);
+    box-shadow: 0 20px 60px rgba(0,0,0,.45);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    align-items: center;
+  }
+  .pauseCard button {
+    min-width: 230px;
+    font-size: 18px;
+  }
+
+
+  /* # HALF-TIME / PENALTY OVERLAYS: match-flow screens for full live games. */
+  #halfTimeScreen { z-index: 14; }
+  #penaltyScreen { z-index: 15; }
+  .penaltyCard, .halfTimeCard {
+    width: min(88vw, 460px);
+    padding: 22px;
+    border-radius: 22px;
+    background: rgba(10,20,14,.95);
+    border: 1px solid rgba(255,255,255,.18);
+    box-shadow: 0 20px 60px rgba(0,0,0,.45);
+    backdrop-filter: blur(4px);
+  }
+  .penaltyGrid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin: 16px 0;
+    text-align: center;
+  }
+  .penaltyScore {
+    font-size: 42px;
+    font-weight: 900;
+    color: #ffe46a;
+  }
+  .penaltyControls {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin: 12px 0;
+  }
+  .penaltyControls .modeBtn {
+    min-width: 118px;
+    font-size: 15px;
+    padding: 12px 14px;
+  }
+  .penaltyControls .selected {
+    outline: 3px solid #ffe35d;
+    transform: translateY(-1px);
+  }
+  #penaltyPowerBar {
+    margin: 14px auto 0;
+    width: 80%;
+    height: 12px;
+    background: #333;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  #penaltyPowerFill {
+    width: 58%;
+    height: 100%;
+    background: #ffe46a;
+  }
+
+
+  /* # V0.39 HALFTIME MANAGER: clickable lineup/bench/formations without leaving the match. */
+  .halfTimeCard { width:min(94vw, 760px); max-height:min(84vh, 640px); overflow:auto; }
+  .halfManagerGrid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:12px 0; text-align:left; }
+  .halfPanel { background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.13); border-radius:16px; padding:10px; }
+  .halfPanelTitle { text-align:center; font-weight:900; color:#ffe46a; margin-bottom:8px; }
+  .halfPlayerBtn, .halfFormationBtn { width:100%; min-height:38px; margin:4px 0; padding:8px 10px; border-radius:12px; font-size:12px; background:linear-gradient(#576777,#26323d); text-align:left; }
+  .halfPlayerBtn.selected, .halfFormationBtn.selected { outline:2px solid #ffe35d; background:linear-gradient(#23863b,#0d4d24); }
+  .halfBenchBtn { background:linear-gradient(#7b5b22,#38280d); }
+  .halfStatsBox { background:rgba(0,0,0,.28); border:1px solid rgba(255,255,255,.12); border-radius:14px; padding:10px; margin:10px 0; font-size:12px; text-align:left; }
+  .halfTiny { opacity:.86; font-size:11px; line-height:1.35; }
+  @media (max-width:700px) { .halfManagerGrid { grid-template-columns:1fr; } .halfTimeCard { width:min(96vw, 760px); } }
+
+  .careerLoadingScreen {
+    z-index: 300;
+    background:
+      linear-gradient(rgba(3,9,7,.74), rgba(3,9,7,.92)),
+      radial-gradient(circle at 50% 44%, #196c3a, #06110a 72%);
+  }
+  .careerLoadMark {
+    width: 82px;
+    height: 82px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 30px;
+    font-weight: 1000;
+    color: #082214;
+    background: linear-gradient(#f4ff7b, #37f18f);
+    border: 4px solid rgba(255,255,255,.9);
+    box-shadow: 0 20px 50px rgba(0,0,0,.42);
+  }
+  .careerLoadingBar {
+    width: min(70vw, 420px);
+    height: 10px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: rgba(255,255,255,.14);
+    border: 1px solid rgba(255,255,255,.20);
+  }
+  .careerLoadingBar span {
+    display: block;
+    width: 42%;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #44ffc0, #fff06a);
+    animation: careerLoad 1.05s ease-in-out infinite alternate;
+  }
+  @keyframes careerLoad {
+    from { transform: translateX(-16%); width: 34%; }
+    to { transform: translateX(178%); width: 46%; }
+  }
+
+  .careerScreen {
+    background:
+      linear-gradient(rgba(1,8,8,.62), rgba(1,8,8,.92)),
+      radial-gradient(circle at 50% 38%, rgba(36,143,91,.75), transparent 54%),
+      linear-gradient(135deg, #082417, #08131c 58%, #160d18);
+  }
+  .careerHero {
+    width: min(92vw, 860px);
+    min-height: min(64vh, 520px);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: flex-start;
+    gap: 14px;
+    text-align: left;
+    padding: clamp(20px, 4vw, 42px);
+    box-sizing: border-box;
+    border-radius: 10px;
+    overflow: hidden;
+    background:
+      linear-gradient(90deg, rgba(0,0,0,.72), rgba(0,0,0,.22)),
+      repeating-linear-gradient(90deg, rgba(255,255,255,.055) 0 3px, transparent 3px 64px),
+      linear-gradient(135deg, #176f3b, #132437 64%, #431d2c);
+    border: 1px solid rgba(255,255,255,.18);
+    box-shadow: 0 22px 70px rgba(0,0,0,.48);
+  }
+  .careerHeroTop {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    font-size: 12px;
+    font-weight: 1000;
+    letter-spacing: .8px;
+    color: #b7ffdf;
+  }
+  .careerHero h1 {
+    max-width: 660px;
+    font-size: clamp(34px, 7vw, 68px);
+    line-height: .98;
+    letter-spacing: 0;
+    text-align: left;
+  }
+  .careerHero .subtitle {
+    max-width: 650px;
+    padding: 0;
+    text-align: left;
+  }
+  .careerIntroActions, .careerHubActions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .careerPrimaryBtn, .careerGhostBtn {
+    min-width: 178px;
+    border-radius: 12px;
+    font-size: 15px;
+    padding: 13px 18px;
+  }
+  .careerPrimaryBtn { background: linear-gradient(#52ff9c, #139e52); color: #021b0d; }
+  .careerGhostBtn {
+    background: rgba(255,255,255,.12);
+    border: 1px solid rgba(255,255,255,.22);
+    color: #fff;
+    box-shadow: none;
+  }
+  .clubCardGrid {
+    width: min(94vw, 980px);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+  }
+  .clubCard {
+    min-height: 168px;
+    display: grid;
+    gap: 9px;
+    text-align: left;
+    border-radius: 10px;
+    padding: 15px;
+    background: linear-gradient(135deg, rgba(255,255,255,.14), rgba(255,255,255,.055));
+    border: 1px solid rgba(255,255,255,.16);
+  }
+  .clubBadge {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    color: #fff;
+    font-weight: 1000;
+    border: 3px solid rgba(255,255,255,.82);
+  }
+  .clubCard h2 {
+    font-size: 20px;
+    line-height: 1.05;
+  }
+  .clubMeta {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+    font-size: 12px;
+  }
+  .clubMeta span, .careerHubStat {
+    padding: 7px 8px;
+    border-radius: 8px;
+    background: rgba(0,0,0,.26);
+    border: 1px solid rgba(255,255,255,.10);
+  }
+  .careerHubPanel {
+    width: min(94vw, 900px);
+    display: grid;
+    grid-template-columns: 1.25fr .75fr;
+    gap: 14px;
+    text-align: left;
+  }
+  .careerHubMain, .careerHubSide {
+    border-radius: 10px;
+    padding: 18px;
+    background: rgba(7,18,22,.82);
+    border: 1px solid rgba(255,255,255,.16);
+    box-shadow: 0 18px 50px rgba(0,0,0,.36);
+  }
+  .careerHubClubLine {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .careerHubStats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin: 12px 0;
+  }
+  .careerFixture {
+    margin: 12px 0;
+    padding: 14px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, rgba(82,255,156,.16), rgba(255,240,106,.10));
+    border: 1px solid rgba(82,255,156,.22);
+  }
+  @media (max-width: 720px) {
+    .careerHubPanel { grid-template-columns: 1fr; }
+    .careerHero { min-height: 58vh; }
+  }
+
+
+/* # Career landing, settings, onboarding, league hub, and fade polish. */
+  .landingBackdrop {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .landingSkyGlow {
+    position: absolute;
+    left: 50%; top: 16%;
+    width: 72vw; height: 72vw;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(120,208,255,.35), rgba(120,208,255,0) 70%);
+    filter: blur(12px);
+  }
+  .landingStadiumLights {
+    position: absolute;
+    top: 18%; width: 32vw; height: 32vw;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,255,255,.95) 0%, rgba(255,255,255,.25) 28%, rgba(255,255,255,0) 74%);
+    filter: blur(5px);
+    opacity: .55;
+  }
+  .landingStadiumLights.left { left: -8vw; }
+  .landingStadiumLights.right { right: -8vw; }
+  .landingShadowCrowd {
+    position: absolute;
+    left: -10%; right: -10%; bottom: 33%; height: 22%;
+    background: linear-gradient(180deg, rgba(8,20,33,.12), rgba(2,7,15,.8));
+    border-top-left-radius: 50% 100%;
+    border-top-right-radius: 50% 100%;
+  }
+  .landingPitch {
+    position: absolute;
+    left: -8%; right: -8%; bottom: -10%; height: 50%;
+    border-top-left-radius: 50% 18%;
+    border-top-right-radius: 50% 18%;
+    background:
+      linear-gradient(90deg, rgba(255,255,255,.06) 0 8%, transparent 8% 16%, rgba(255,255,255,.05) 16% 24%, transparent 24% 32%, rgba(255,255,255,.06) 32% 40%, transparent 40% 48%, rgba(255,255,255,.05) 48% 56%, transparent 56% 64%, rgba(255,255,255,.06) 64% 72%, transparent 72% 80%, rgba(255,255,255,.05) 80% 88%, transparent 88% 100%),
+      linear-gradient(180deg, #2d9a40, #145c26 75%, #0b3616 100%);
+    box-shadow: inset 0 3px 0 rgba(255,255,255,.12), 0 -40px 90px rgba(0,0,0,.35);
+  }
+  .landingActor {
+    position: absolute;
+    width: 94px;
+    height: 190px;
+    bottom: 20%;
+    transform-origin: center bottom;
+    animation: landingIdle 2.8s ease-in-out infinite;
+  }
+  .landingActorHead {
+    position: absolute;
+    left: 50%; top: 10px;
+    width: 48px; height: 48px;
+    margin-left: -24px;
+    background: #d2a175;
+    border-radius: 13px;
+    box-shadow: inset 0 -5px 0 rgba(0,0,0,.10);
+  }
+  .landingActorHead::before, .landingActorHead::after {
+    content: '';
+    position: absolute;
+    top: 17px;
+    width: 8px; height: 16px;
+    background: #111;
+    border-radius: 3px;
+  }
+  .landingActorHead::before { left: 12px; }
+  .landingActorHead::after { right: 12px; }
+  .landingActorBody {
+    position: absolute;
+    left: 50%; top: 52px;
+    width: 62px; height: 98px;
+    margin-left: -31px;
+    border-radius: 12px 12px 10px 10px;
+    box-shadow: 0 10px 18px rgba(0,0,0,.26);
+  }
+  .landingActorBody::before, .landingActorBody::after {
+    content: '';
+    position: absolute;
+    bottom: -34px;
+    width: 16px; height: 42px;
+    background: #f5f5f5;
+    border-radius: 7px;
+  }
+  .landingActorBody::before { left: 8px; }
+  .landingActorBody::after { right: 8px; }
+  .landingActorBody.blue { background: linear-gradient(#63c4ff, #2f79ff); }
+  .landingActorBody.yellow { background: linear-gradient(#f5ff67, #c2d61a); }
+  .landingActorBody.orange { background: linear-gradient(#ffbb5b, #f07b20); }
+  .landingBall {
+    position: absolute;
+    left: 50%; bottom: 18px;
+    width: 30px; height: 30px;
+    margin-left: -15px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 38%, #fff 0 58%, #111 59% 66%, #fff 67% 100%);
+    box-shadow: 0 6px 15px rgba(0,0,0,.28);
+  }
+  .actorLeft { left: 10%; bottom: 21%; animation-delay: 0s; }
+  .actorCenter { left: calc(50% - 47px); bottom: 18%; animation-delay: .35s; }
+  .actorRight { right: 10%; bottom: 21%; animation-delay: .7s; }
+  .landingTitleWrap {
+    position: relative;
+    z-index: 1;
+    width: min(92vw, 520px);
+    text-align: center;
+    color: #fff;
+    margin-top: auto;
+  }
+  .landingEyebrow {
+    display: inline-block;
+    margin-bottom: 12px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: rgba(255,255,255,.12);
+    color: #ffe768;
+    font-weight: 900;
+    letter-spacing: 1.8px;
+    font-size: 13px;
+  }
+  #landingScreen h1 {
+    margin: 0;
+    text-align: center;
+    color: #fff;
+    line-height: .9;
+    text-shadow: 0 8px 22px rgba(0,0,0,.35);
+  }
+  #landingScreen h1 span {
+    display: block;
+    font-size: clamp(40px, 10vw, 74px);
+    letter-spacing: 3px;
+  }
+  #landingScreen h1 strong {
+    display: block;
+    margin-top: 6px;
+    font-size: clamp(28px, 7vw, 56px);
+    letter-spacing: 6px;
+    color: #ffe768;
+  }
+  #landingScreen .subtitle {
+    margin: 12px auto 0;
+    max-width: 470px;
+    color: rgba(255,255,255,.92);
+    font-size: clamp(15px, 3.8vw, 18px);
+    line-height: 1.35;
+    text-shadow: 0 4px 12px rgba(0,0,0,.28);
+  }
+  #initialPlayBtn {
+    position: relative;
+    overflow: hidden;
+    min-width: min(86vw, 430px);
+    min-height: 86px;
+    padding: 0 28px;
+    border: none;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #2fd4ff 0%, #1270ff 100%);
+    color: #fff;
+    font-size: clamp(22px, 5vw, 38px);
+    font-weight: 900;
+    letter-spacing: 1px;
+    box-shadow: 0 16px 32px rgba(0,0,0,.28), inset 0 2px 0 rgba(255,255,255,.35);
+    z-index: 1;
+  }
+  #initialPlayBtn:active { transform: translateY(2px) scale(.985); filter: brightness(.94); }
+  .landingLoadFill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 0%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, rgba(255,233,106,.88), rgba(83,255,128,.9));
+    box-shadow: inset 0 0 16px rgba(255,255,255,.28);
+    transition: width .18s ease;
+  }
+  .landingLoadText {
+    position: relative;
+    z-index: 2;
+    text-shadow: 0 3px 9px rgba(0,0,0,.25);
+  }
+  .landingLoadBtn:disabled { opacity: 1; }
+  .careerLiveTutorialCard {
+    position: fixed;
+    left: 50%;
+    top: calc(14px + env(safe-area-inset-top, 0px));
+    transform: translateX(-50%);
+    width: min(92vw, 460px);
+    padding: 14px 16px 15px;
+    border-radius: 20px;
+    background: linear-gradient(180deg, rgba(16,88,178,.96), rgba(8,62,138,.96));
+    border: 3px solid rgba(4,31,70,.95);
+    box-shadow: 0 12px 26px rgba(0,0,0,.28);
+    z-index: 45;
+    color: #fff;
+    text-align: center;
+    pointer-events: none;
+  }
+  .careerLiveTutorialStep {
+    color: #ffe85e;
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: 1.3px;
+    margin-bottom: 4px;
+  }
+  .careerLiveTutorialTitle {
+    font-size: clamp(22px, 5vw, 30px);
+    font-weight: 900;
+    text-shadow: 0 3px 10px rgba(0,0,0,.30);
+    margin-bottom: 4px;
+  }
+  .careerLiveTutorialObjective {
+    font-size: 14px;
+    line-height: 1.32;
+    color: rgba(255,255,255,.94);
+    text-shadow: 0 2px 8px rgba(0,0,0,.28);
+  }
+  @keyframes landingIdle {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+  /* # Career onboarding: save slots, nationality selector, club offers, and contract screen. */
+  .careerBlueScreen {
+    background:
+      radial-gradient(circle at 18% 18%, rgba(68,136,235,.28), transparent 28%),
+      linear-gradient(180deg, #2464b8 0%, #0d4d9a 100%);
+    color: #fff;
+    text-shadow: 0 3px 0 rgba(0,0,0,.35), 0 1px 8px rgba(0,0,0,.35);
+  }
+  .careerShell {
+    width: min(92vw, 560px);
+    max-height: min(90vh, 850px);
+    overflow: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    box-sizing: border-box;
+    border: 3px solid rgba(0,0,0,.82);
+    border-radius: 18px;
+    background: linear-gradient(180deg, #0864b2, #003e78);
+    box-shadow: 0 10px 0 rgba(0,0,0,.30), inset 0 2px 0 rgba(255,255,255,.24);
+    padding: 16px;
+  }
+  .careerTitle {
+    margin: 0 0 12px;
+    color: #fff926;
+    font-weight: 1000;
+    font-size: clamp(21px, 5vw, 32px);
+    letter-spacing: .5px;
+    text-transform: uppercase;
+  }
+  .careerSubtle { opacity: .92; font-weight: 800; font-size: 13px; line-height: 1.32; }
+  .careerSlotCard, .clubOfferCard {
+    background: linear-gradient(180deg, #8a43dd, #6d31c2);
+    border: 2px solid rgba(0,0,0,.70);
+    border-radius: 16px;
+    box-shadow: 0 6px 0 rgba(0,0,0,.28), inset 0 2px 0 rgba(255,255,255,.20);
+    padding: 14px;
+    margin: 12px 0;
+    min-height: 132px;
+    box-sizing: border-box;
+  }
+  .careerSlotTop, .clubOfferTop, .contractRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .careerSlotName { color: #52fff0; font-size: 20px; font-weight: 1000; text-align: left; }
+  .careerSlotClub { font-size: 20px; font-weight: 1000; text-align: right; }
+  .careerStars { color: #ffd927; font-size: 20px; letter-spacing: 1px; white-space: nowrap; }
+  .careerSlotEmpty {
+    font-size: clamp(27px, 7vw, 40px);
+    color: rgba(255,255,255,.86);
+    font-weight: 1000;
+    padding: 12px 0 18px;
+  }
+  .careerBtnRow { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 12px; }
+  .careerBtn {
+    border-radius: 12px;
+    min-height: 58px;
+    padding: 12px 14px;
+    font-size: clamp(15px, 3.5vw, 19px);
+    box-shadow: 0 5px 0 rgba(0,0,0,.32), inset 0 2px 0 rgba(255,255,255,.28);
+  }
+  .careerBtn.green { background: linear-gradient(#50eb12, #12a800); color: #fff; }
+  .careerBtn.yellow { background: linear-gradient(#fff45c, #e69c00); color: #fff; }
+  .careerBtn.red { background: linear-gradient(#ff5558, #d51d21); color: #fff; }
+  .careerBtn.blue { background: linear-gradient(#22a6ec, #0873b7); color: #fff; }
+  .careerBtn.gray { background: linear-gradient(#6b6b6b, #2b2b2b); color: #fff; }
+  .careerFlagCanvas {
+    width: 68px;
+    height: 46px;
+    border-radius: 7px;
+    background: #eee;
+    box-shadow: 0 2px 0 rgba(0,0,0,.25);
+    border: 2px solid rgba(255,255,255,.72);
+    flex: 0 0 auto;
+  }
+  .careerFlagGrid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(42px, 1fr));
+    gap: 10px;
+    background: rgba(0,45,95,.92);
+    border: 3px solid rgba(0,0,0,.55);
+    border-radius: 14px;
+    padding: 12px;
+    margin: 14px auto;
+    width: min(86vw, 500px);
+    box-sizing: border-box;
+  }
+  .flagPickBtn {
+    display: grid;
+    place-items: center;
+    gap: 3px;
+    min-width: 0;
+    min-height: 68px;
+    padding: 5px;
+    border-radius: 9px;
+    border: 2px solid transparent;
+    background: rgba(255,255,255,.08);
+    box-shadow: none;
+  }
+  .flagPickBtn.selected {
+    border-color: #fff926;
+    background: rgba(255,249,38,.18);
+    transform: translateY(-1px);
+  }
+  .flagPickBtn canvas { width: 100%; height: auto; max-height: 42px; border-radius: 5px; }
+  .flagPickBtn small { font-size: 9px; font-weight: 900; color: white; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-shadow: 0 2px 0 rgba(0,0,0,.50); }
+  .careerPager { display:flex; align-items:center; justify-content:center; gap:12px; margin: 8px 0; }
+  .contractPanel {
+    width: min(92vw, 620px);
+    max-height: min(92vh, 850px);
+    overflow: auto;
+    box-sizing: border-box;
+    padding: 18px;
+    border-radius: 18px;
+    border: 3px solid rgba(0,0,0,.82);
+    background: linear-gradient(180deg, #075c9e, #003c73);
+    box-shadow: 0 10px 0 rgba(0,0,0,.30), inset 0 2px 0 rgba(255,255,255,.24);
+  }
+  .contractSectionTitle {
+    background: linear-gradient(#14a1dc, #0873b7);
+    border: 2px solid rgba(0,0,0,.55);
+    border-radius: 8px;
+    padding: 12px;
+    margin: 10px 0;
+    font-weight: 1000;
+  }
+  .contractRow {
+    background: rgba(0,27,56,.82);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin: 6px 0;
+    font-size: 18px;
+    font-weight: 900;
+  }
+  .contractInput {
+    width: min(78vw, 390px);
+    padding: 15px 16px;
+    border-radius: 12px;
+    border: 3px solid rgba(0,0,0,.65);
+    background: #07123c;
+    color: #fff;
+    text-align: center;
+    font-size: 22px;
+    font-weight: 900;
+    box-sizing: border-box;
+    outline: none;
+  }
+  @media (max-width: 420px) {
+    .careerShell { padding: 12px; }
+    .careerFlagGrid { gap: 7px; padding: 9px; }
+    .careerBtnRow { gap: 10px; }
+    .careerSlotName, .careerSlotClub { font-size: 17px; }
+  }
+
+
+  /* # V0.43 CAREER LOOP FOUNDATION: contract flow, league format, mode pick, hub, calendar/table, stadium, and team management. */
+  .careerOptionGrid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    width: 100%;
+    margin: 12px 0;
+  }
+  .careerOptionCard {
+    width: 100%;
+    min-height: 92px;
+    border-radius: 16px;
+    border: 2px solid rgba(0,0,0,.72);
+    background: linear-gradient(180deg, #0b7fc7, #06457e);
+    box-shadow: 0 6px 0 rgba(0,0,0,.30), inset 0 2px 0 rgba(255,255,255,.18);
+    color: #fff;
+    text-align: left;
+    padding: 14px;
+    box-sizing: border-box;
+  }
+  .careerOptionCard.selected {
+    outline: 3px solid #fff926;
+    background: linear-gradient(180deg, #31c94b, #118c2c);
+  }
+  .careerOptionTitle {
+    color: #52fff0;
+    font-size: 21px;
+    font-weight: 1000;
+    margin-bottom: 5px;
+  }
+  .careerHubTopBar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .careerHubPill {
+    background: rgba(0,27,56,.82);
+    border: 2px solid rgba(0,0,0,.58);
+    border-radius: 999px;
+    padding: 9px 10px;
+    font-size: 13px;
+    font-weight: 1000;
+  }
+  .careerVsPanel {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 10px;
+    background: rgba(0,27,56,.62);
+    border: 2px solid rgba(0,0,0,.55);
+    border-radius: 18px;
+    padding: 12px;
+    margin: 12px 0;
+  }
+  .careerMiniPreviewCanvas {
+    width: 120px;
+    height: 150px;
+    max-width: 100%;
+    border-radius: 16px;
+    background: linear-gradient(180deg, rgba(148,210,255,.18), rgba(0,0,0,.18));
+    border: 2px solid rgba(255,255,255,.18);
+  }
+  .careerSideName {
+    min-height: 34px;
+    display: grid;
+    place-items: center;
+    font-size: 13px;
+    font-weight: 1000;
+    color: #fff926;
+    overflow-wrap: anywhere;
+  }
+  .careerRoundCard {
+    background: rgba(0,27,56,.80);
+    border-radius: 14px;
+    border: 2px solid rgba(0,0,0,.50);
+    padding: 12px;
+    margin: 10px 0;
+    font-weight: 900;
+    line-height: 1.35;
+  }
+  .careerMenuGrid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .careerMenuBtn {
+    min-width: 0;
+    min-height: 62px;
+    border-radius: 13px;
+    padding: 9px;
+    font-size: 13px;
+    background: linear-gradient(#7a56d7, #45258f);
+    color: #fff;
+  }
+  .careerPrimaryBtn {
+    width: 100%;
+    min-height: 70px;
+    margin-top: 10px;
+    border-radius: 18px;
+    background: linear-gradient(#fff45c, #e69c00);
+    color: #fff;
+    font-size: clamp(18px, 4.5vw, 28px);
+  }
+  .careerListPanel {
+    max-height: min(58vh, 520px);
+    overflow: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding-right: 3px;
+  }
+  .careerFixtureCard {
+    width: 100%;
+    box-sizing: border-box;
+    margin: 8px 0;
+    padding: 11px;
+    border-radius: 14px;
+    border: 2px solid rgba(0,0,0,.55);
+    background: rgba(0,27,56,.82);
+    text-align: left;
+    color: #fff;
+    font-size: 13px;
+    box-shadow: none;
+  }
+  .careerFixtureCard.selected { outline: 3px solid #fff926; }
+  .careerFixtureCard.played { background: rgba(21,82,51,.86); }
+  .careerTable {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 6px;
+    font-size: 11px;
+  }
+  .careerTable th, .careerTable td {
+    background: rgba(0,27,56,.82);
+    padding: 7px 5px;
+    font-weight: 900;
+  }
+  .careerTable th { color: #52fff0; }
+  .careerTable .mine td { background: rgba(35,126,62,.90); color: #fff926; }
+  .careerTabRow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin: 12px 0;
+  }
+  .careerTabBtn {
+    min-width: 0;
+    padding: 9px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    background: rgba(255,255,255,.10);
+    border: 1px solid rgba(255,255,255,.20);
+    box-shadow: none;
+  }
+  .careerTabBtn.selected {
+    background: linear-gradient(#50eb12, #12a800);
+    color: #fff;
+  }
+  .careerRosterGrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .careerRosterBtn {
+    min-width: 0;
+    min-height: 58px;
+    border-radius: 12px;
+    padding: 8px;
+    font-size: 12px;
+    text-align: left;
+    background: linear-gradient(#576777, #26323d);
+  }
+  .careerRosterBtn.selected { outline: 2px solid #fff926; }
+  .careerStatFaceGrid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+    margin-top: 10px;
+  }
+  .careerStatFace {
+    background: rgba(0,0,0,.28);
+    border-radius: 10px;
+    padding: 7px;
+    font-weight: 1000;
+    color: #fff926;
+  }
+  @media (max-width: 460px) {
+    .careerHubTopBar { grid-template-columns: 1fr; }
+    .careerVsPanel { gap: 6px; padding: 8px; }
+    .careerMiniPreviewCanvas { width: 92px; height: 122px; }
+    .careerMenuGrid { grid-template-columns: repeat(2, 1fr); }
+    .careerRosterGrid { grid-template-columns: 1fr; }
+    .careerTable { font-size: 10px; }
+  }
+
+
+  /* # Career polish: cleaner splash composition, settings gear, and real-field tutorial hints. */
+  #landingScreen {
+    justify-content: space-between;
+    padding: calc(22px + env(safe-area-inset-top, 0px)) 20px calc(30px + env(safe-area-inset-bottom, 0px));
+  }
+  .landingBackdrop::before {
+    content: "";
+    position: absolute;
+    left: -16%;
+    right: -16%;
+    bottom: 39%;
+    height: 18%;
+    border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+    background:
+      repeating-linear-gradient(90deg, rgba(255,255,255,.18) 0 4px, transparent 4px 13px),
+      linear-gradient(180deg, rgba(25,43,61,.82), rgba(5,11,21,.96));
+    box-shadow: inset 0 8px 0 rgba(255,255,255,.08), 0 16px 40px rgba(0,0,0,.38);
+    opacity: .95;
+  }
+  .landingBackdrop::after {
+    content: "";
+    position: absolute;
+    left: -8%;
+    right: -8%;
+    bottom: 35.5%;
+    height: 4%;
+    background:
+      repeating-linear-gradient(90deg, rgba(255,231,104,.28) 0 5px, rgba(99,196,255,.22) 5px 10px, rgba(255,255,255,.10) 10px 16px);
+    border-radius: 999px;
+    filter: blur(.2px);
+    opacity: .78;
+  }
+  .landingPitch { bottom: -8%; height: 48%; }
+  .landingShadowCrowd { bottom: 38%; height: 20%; opacity: .92; }
+  .landingActor { bottom: 24%; z-index: 1; }
+  .actorLeft { left: 8%; bottom: 25%; transform: scale(.95); }
+  .actorCenter { left: calc(50% - 47px); bottom: 22%; z-index: 2; }
+  .actorRight { right: 8%; bottom: 25%; transform: scale(.95); }
+  .landingBall {
+    left: 50%;
+    bottom: -36px;
+    width: 31px;
+    height: 31px;
+    margin-left: -15.5px;
+    z-index: 3;
+  }
+  .landingTitleWrap {
+    position: relative;
+    z-index: 4;
+    margin-top: 0;
+    margin-bottom: auto;
+    padding-top: min(8vh, 64px);
+  }
+  #landingScreen .subtitle {
+    max-width: 430px;
+    font-size: clamp(14px, 3.6vw, 17px);
+  }
+  #initialPlayBtn { z-index: 4; margin-top: auto; }
+  #settingsBtn {
+    position: fixed;
+    top: calc(12px + env(safe-area-inset-top, 0px));
+    right: calc(12px + env(safe-area-inset-right, 0px));
+    z-index: 35;
+    min-width: 46px;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    padding: 0;
+    font-size: 22px;
+    background: rgba(0,0,0,.48);
+    border: 1px solid rgba(255,255,255,.22);
+    color: #fff;
+    box-shadow: 0 8px 24px rgba(0,0,0,.32);
+  }
+  #settingsScreen { z-index: 32; }
+  .settingsPanel {
+    width: min(92vw, 520px);
+    max-height: min(82vh, 720px);
+    overflow: auto;
+    background: rgba(8,22,36,.94);
+    border: 1px solid rgba(255,255,255,.20);
+    border-radius: 22px;
+    padding: 16px;
+    box-shadow: 0 18px 54px rgba(0,0,0,.48);
+    box-sizing: border-box;
+  }
+  .settingsSlotCard {
+    background: rgba(255,255,255,.08);
+    border: 1px solid rgba(255,255,255,.14);
+    border-radius: 16px;
+    padding: 12px;
+    margin: 10px 0;
+    text-align: left;
+  }
+  .settingsSlotTop {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 14px;
+    font-weight: 900;
+  }
+  .settingsActions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .settingsMiniBtn {
+    min-width: 0;
+    padding: 10px 12px;
+    border-radius: 12px;
+    font-size: 12px;
+    background: linear-gradient(#4d6576, #1d2833);
+  }
+  .settingsMiniBtn.danger { background: linear-gradient(#ff6666, #982020); }
+  .settingsMiniBtn.safe { background: linear-gradient(#50eb12, #12a800); }
+  .settingsToggleRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+    border-top: 1px solid rgba(255,255,255,.11);
+    font-size: 13px;
+    text-align: left;
+  }
+  @media (max-width: 420px) {
+    .actorLeft { left: 3%; }
+    .actorRight { right: 3%; }
+    .landingActor { width: 84px; transform-origin: center bottom; }
+    .landingActorBody { width: 56px; margin-left: -28px; }
+    .landingTitleWrap { padding-top: 5vh; }
+    #landingScreen h1 span { font-size: clamp(34px, 9vw, 54px); }
+    #landingScreen h1 strong { font-size: clamp(24px, 6vw, 42px); }
+    #initialPlayBtn { min-height: 76px; }
+  }
+
+
+
+  /* # Stadium splash and cleaner career onboarding buttons. */
+  #landingScreen {
+    background:
+      radial-gradient(circle at 50% 20%, rgba(122,198,255,.30) 0%, rgba(18,60,109,.08) 28%, transparent 48%),
+      linear-gradient(180deg, #f8f8ef 0 12%, #081a2f 12% 42%, #061629 42% 58%, #0a331c 58% 100%);
+  }
+  .landingBackdrop::before {
+    left: -14%;
+    right: -14%;
+    bottom: 36.5%;
+    height: 25%;
+    border-radius: 50% 50% 0 0 / 88% 88% 0 0;
+    background:
+      linear-gradient(26deg, transparent 0 18%, rgba(0,0,0,.92) 18.8% 19.4%, transparent 20.2% 100%),
+      linear-gradient(-26deg, transparent 0 18%, rgba(0,0,0,.92) 18.8% 19.4%, transparent 20.2% 100%),
+      linear-gradient(4deg, transparent 0 47%, rgba(0,0,0,.88) 47.4% 48.2%, transparent 48.9% 100%),
+      repeating-linear-gradient(90deg, rgba(255,255,255,.10) 0 4px, transparent 4px 20px),
+      linear-gradient(180deg, rgba(6,20,35,.95), rgba(2,7,14,.98));
+    box-shadow: inset 0 10px 0 rgba(255,255,255,.10), inset 0 -5px 0 rgba(0,0,0,.74), 0 18px 42px rgba(0,0,0,.45);
+  }
+  .landingBackdrop::after {
+    left: -10%;
+    right: -10%;
+    bottom: 34.4%;
+    height: 16%;
+    border-radius: 50% 50% 0 0 / 90% 90% 0 0;
+    background:
+      linear-gradient(70deg, transparent 0 18%, rgba(255,255,255,.95) 18.4% 19.0%, transparent 19.4% 100%),
+      linear-gradient(110deg, transparent 0 27%, rgba(255,255,255,.95) 27.4% 28.0%, transparent 28.4% 100%),
+      linear-gradient(76deg, transparent 0 40%, rgba(255,255,255,.86) 40.4% 40.9%, transparent 41.3% 100%),
+      linear-gradient(102deg, transparent 0 60%, rgba(255,255,255,.86) 60.4% 60.9%, transparent 61.3% 100%),
+      repeating-linear-gradient(90deg, rgba(255,255,255,.16) 0 3px, rgba(255,255,255,.06) 3px 10px, transparent 10px 17px),
+      linear-gradient(180deg, rgba(30,47,59,.72), rgba(9,16,25,.94));
+    opacity: .95;
+    filter: none;
+  }
+  .landingShadowCrowd {
+    bottom: 40.5%;
+    height: 18%;
+    opacity: 1;
+    background:
+      radial-gradient(circle at 8% 42%, #38ff6f 0 3px, transparent 4px),
+      radial-gradient(circle at 13% 38%, #30ff73 0 3px, transparent 4px),
+      radial-gradient(circle at 19% 30%, #ff3156 0 3px, transparent 4px),
+      radial-gradient(circle at 24% 54%, #ff3156 0 3px, transparent 4px),
+      radial-gradient(circle at 31% 33%, #62ff77 0 5px, transparent 6px),
+      radial-gradient(circle at 39% 66%, #ff3156 0 3px, transparent 4px),
+      radial-gradient(circle at 52% 72%, #42ff77 0 5px, transparent 6px),
+      radial-gradient(circle at 64% 57%, #1d3fff 0 5px, transparent 6px),
+      radial-gradient(circle at 69% 57%, #ff3156 0 3px, transparent 4px),
+      radial-gradient(circle at 73% 36%, #41ff6c 0 5px, transparent 6px),
+      radial-gradient(circle at 79% 56%, #43ff76 0 4px, transparent 5px),
+      radial-gradient(circle at 87% 53%, #1f3cff 0 5px, transparent 6px),
+      radial-gradient(circle at 94% 40%, #ff3156 0 6px, transparent 7px),
+      linear-gradient(180deg, rgba(1,12,25,.05), rgba(1,6,12,.30));
+  }
+  .landingShadowCrowd::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 26%;
+    width: min(16vw, 84px);
+    height: min(4.4vw, 32px);
+    transform: translateX(-50%);
+    border-radius: 5px;
+    background: linear-gradient(180deg, #002cff, #061fd0);
+    box-shadow: 0 3px 0 rgba(0,0,0,.55), 0 0 16px rgba(0,44,255,.45);
+  }
+  .landingShadowCrowd::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(16deg, transparent 0 9%, rgba(0,0,0,.9) 9.4% 10.0%, transparent 10.4% 100%),
+      linear-gradient(-16deg, transparent 0 10%, rgba(0,0,0,.9) 10.4% 11.0%, transparent 11.4% 100%),
+      linear-gradient(3deg, transparent 0 49%, rgba(0,0,0,.85) 49.4% 50.0%, transparent 50.4% 100%);
+    pointer-events: none;
+  }
+  #careerSlotBackBtn, #careerNationalityCancelBtn { display: none !important; }
+  #careerNationalityScreen .careerBtnRow { grid-template-columns: 1fr; }
+  #careerNationalityConfirmBtn { width: min(76vw, 260px); margin: 0 auto; }
+
+
+  /* # Field-backed career screen finish. */
+  #landingScreen {
+    background:
+      radial-gradient(circle at 50% 16%, rgba(122,198,255,.26) 0%, rgba(18,60,109,.08) 30%, transparent 52%),
+      linear-gradient(180deg, #07182d 0%, #09284b 36%, #061629 54%, #0a331c 100%) !important;
+  }
+  .landingBackdrop::before {
+    bottom: 36.5%;
+    background:
+      linear-gradient(26deg, transparent 0 18%, rgba(0,0,0,.92) 18.8% 19.4%, transparent 20.2% 100%),
+      linear-gradient(-26deg, transparent 0 18%, rgba(0,0,0,.92) 18.8% 19.4%, transparent 20.2% 100%),
+      repeating-linear-gradient(90deg, rgba(255,255,255,.11) 0 4px, transparent 4px 20px),
+      linear-gradient(180deg, rgba(6,20,35,.95), rgba(2,7,14,.98)) !important;
+  }
+  .careerBlueScreen {
+    background:
+      radial-gradient(circle at 17% 22%, rgba(255,255,255,.10) 0 3px, transparent 4px),
+      radial-gradient(circle at 83% 30%, rgba(255,255,255,.10) 0 3px, transparent 4px),
+      repeating-linear-gradient(90deg, rgba(255,255,255,.06) 0 42px, rgba(0,0,0,.04) 42px 84px),
+      linear-gradient(180deg, #092a50 0%, #0c3d6c 28%, #1b7f34 28%, #146729 100%) !important;
+    overflow:hidden;
+  }
+  .careerBlueScreen::before {
+    content:"";
+    position:absolute;
+    left:-10%; right:-10%; top:16%; height:20%;
+    border-radius:0 0 50% 50% / 0 0 80% 80%;
+    background:
+      repeating-linear-gradient(90deg, rgba(255,255,255,.16) 0 5px, transparent 5px 16px),
+      linear-gradient(180deg, rgba(12,24,38,.92), rgba(3,8,18,.94));
+    box-shadow:0 16px 38px rgba(0,0,0,.30);
+    pointer-events:none;
+    opacity:.88;
+  }
+  .careerBlueScreen::after {
+    content:"";
+    position:absolute;
+    left:50%; top:58%; width:min(62vw, 430px); height:min(62vw, 430px);
+    transform:translate(-50%,-50%);
+    border:4px solid rgba(255,255,255,.28);
+    border-radius:50%;
+    pointer-events:none;
+  }
+  .careerShell, .contractPanel {
+    position:relative;
+    z-index:2;
+  }
+  .nationalityFieldScreen {
+    justify-content:flex-end;
+    padding-bottom: max(18px, env(safe-area-inset-bottom));
+  }
+  .nationalityTouchStage {
+    position:absolute;
+    inset:0;
+    z-index:1;
+    pointer-events:auto;
+  }
+  .nationalityMidLine {
+    position:absolute;
+    left:50%; top:28%; bottom:0;
+    width:4px;
+    transform:translateX(-50%);
+    background:rgba(255,255,255,.55);
+    box-shadow:0 0 10px rgba(255,255,255,.28);
+  }
+  .nationalityCenterCircle {
+    position:absolute;
+    left:50%; top:52%; width:min(58vw, 320px); height:min(58vw, 320px);
+    transform:translate(-50%,-50%);
+    border:4px solid rgba(255,255,255,.58);
+    border-radius:50%;
+  }
+  .nationalityPlayerToken {
+    position:absolute;
+    left:50%; top:35%;
+    width:78px; height:78px;
+    transform:translate(-50%,-50%);
+    border-radius:50%;
+    background:linear-gradient(#f0c29b 0 32%, #2085ff 32% 74%, #111 74% 100%);
+    border:4px solid rgba(255,255,255,.92);
+    box-shadow:0 10px 28px rgba(0,0,0,.38);
+    animation:nationalityPlayerPulse 1.5s ease-in-out infinite;
+  }
+  .nationalityPlayerToken span::before,
+  .nationalityPlayerToken span::after {
+    content:""; position:absolute; top:22px; width:9px; height:19px; border-radius:4px; background:#111;
+  }
+  .nationalityPlayerToken span::before { left:24px; }
+  .nationalityPlayerToken span::after { right:24px; }
+  .nationalityBallToken {
+    position:absolute;
+    left:50%; top:48%; width:30px; height:30px;
+    transform:translate(-50%,-50%);
+    border-radius:50%;
+    background:radial-gradient(circle at 40% 40%, #fff 0 58%, #111 59% 68%, #fff 69% 100%);
+    box-shadow:0 8px 14px rgba(0,0,0,.35);
+  }
+  .nationalityTouchHint {
+    position:absolute;
+    left:50%; top:24%;
+    transform:translateX(-50%);
+    color:#fff926;
+    font-weight:1000;
+    letter-spacing:1.3px;
+    background:rgba(0,0,0,.48);
+    border:1px solid rgba(255,255,255,.22);
+    border-radius:999px;
+    padding:9px 15px;
+    z-index:2;
+  }
+  .nationalitySheet {
+    width:min(94vw, 560px);
+    max-height:min(56vh, 520px);
+    margin-bottom:0;
+    transform:translateY(0);
+    transition:transform .38s ease, opacity .38s ease;
+  }
+  .nationalityFieldScreen.awaitingPick .nationalitySheet {
+    transform:translateY(110%);
+    opacity:0;
+    pointer-events:none;
+  }
+  .nationalityFieldScreen.awaitingPick .careerFlagGrid,
+  .nationalityFieldScreen.awaitingPick .careerPager,
+  .nationalityFieldScreen.awaitingPick .careerBtnRow { pointer-events:none; }
+  @keyframes nationalityPlayerPulse { 0%,100% { transform:translate(-50%,-50%) scale(1); } 50% { transform:translate(-50%,-54%) scale(1.04); } }
+
+  #careerFadeOverlay {
+    position:fixed;
+    inset:0;
+    background:#000;
+    opacity:0;
+    pointer-events:none;
+    z-index:200;
+    transition:opacity .38s ease;
+  }
+  #careerFadeOverlay.show {
+    opacity:1;
+    pointer-events:auto;
+  }

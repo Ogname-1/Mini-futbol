@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<title>Codex Football</title>
+<link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+<div id="careerLoadingScreen" class="screen careerLoadingScreen" style="display:none;">
+  <div class="careerLoadMark">CF</div>
+  <h1>CODEX FOOTBALL</h1>
+  <p class="subtitle">Building your matchday...</p>
+  <div class="careerLoadingBar"><span></span></div>
+</div>
+<div id="careerFadeOverlay" aria-hidden="true"></div>
+
+<div id="gameWrap"><canvas id="game"></canvas></div>
+
+<div id="landingScreen" class="screen">
+  <div class="landingBackdrop" aria-hidden="true">
+    <div class="landingSkyGlow"></div>
+    <div class="landingStadiumLights left"></div>
+    <div class="landingStadiumLights right"></div>
+    <div class="landingPitch"></div>
+    <div class="landingShadowCrowd"></div>
+    <div class="landingActor actorLeft">
+      <div class="landingActorHead"></div>
+      <div class="landingActorBody blue"></div>
+    </div>
+    <div class="landingActor actorCenter">
+      <div class="landingActorHead"></div>
+      <div class="landingActorBody yellow"></div>
+      <div class="landingBall"></div>
+    </div>
+    <div class="landingActor actorRight">
+      <div class="landingActorHead"></div>
+      <div class="landingActorBody orange"></div>
+    </div>
+  </div>
+  <div class="landingTitleWrap">
+    <div class="landingEyebrow">CAREER KICKOFF</div>
+    <h1><span>MINI FOOTBALL</span><strong>RISE</strong></h1>
+    <p class="subtitle">Enter the stadium, build your player, and start the climb from your first touch.</p>
+  </div>
+  <button id="initialPlayBtn" class="landingLoadBtn" type="button">
+    <span id="initialPlayFill" class="landingLoadFill"></span>
+    <span id="initialPlayText" class="landingLoadText">ENTER STADIUM</span>
+  </button>
+</div>
+
+<div id="setupScreen" class="screen" style="display:none;">
+  <h1>Create Player</h1>
+  <p class="subtitle">Choose your character name, skin color, and first uniform. Shoes start black.</p>
+  <div class="setupPanel">
+    <input id="setupNameInput" class="shopInput" maxlength="14" placeholder="Character name" />
+    <div class="setupSectionTitle">Skin color</div>
+    <div id="setupSkinGrid" class="setupGrid"></div>
+    <div class="setupSectionTitle">First uniform</div>
+    <div id="setupUniformGrid" class="setupGrid"></div>
+    <div class="setupSectionTitle">First shoes</div>
+    <div id="setupShoeGrid" class="setupGrid"></div>
+    <div id="setupStatus"></div>
+  </div>
+  <button class="modeBtn" id="setupContinueBtn">CONTINUE</button>
+</div>
+
+<div id="statSetupScreen" class="screen" style="display:none;">
+  <h1>Starter Stats</h1>
+  <p class="subtitle">All main stats begin at 75. Spend 15 extra points.</p>
+  <div class="statAllocator">
+    <div class="pointsPill">Points left: <span id="statPointsLeft">15</span></div>
+    <div id="statRows" class="statGrid"></div>
+    <div id="statSetupStatus"></div>
+  </div>
+  <button class="modeBtn" id="finishSetupBtn">FINISH SETUP</button>
+</div>
+
+<div id="startScreen" class="screen" style="display:none;">
+  <button id="configBtn" type="button">CONFIG</button>
+  <h1>MINI FOOTBALL</h1>
+  <p id="versionSubtitle" class="subtitle">Career, quick matches, training, shop, contracts, league hub, calendar, table, team, and stadium.</p>
+  <div id="coinBanner">Gold: <span id="coinCount">0</span></div>
+  <button id="playBtn">CAREER</button>
+  <button id="quickMatchBtn" class="modeBtn alt">QUICK MATCH</button>
+  <button id="shopBtn">SHOP</button>
+  <button id="trainingBtn">TRAINING</button>
+  <button id="settingsBtn" type="button" aria-label="Settings">SETTINGS</button>
+  <button id="codesBtn">CODES</button>
+  <button class="smallBtn" id="playerStatsToggleBtn" type="button">PLAYER STATS</button>
+  <div id="playerStatsViewer" class="statViewerPanel mainMenuStatsPanel" style="display:none;"></div>
+</div>
+
+<div id="settingsScreen" class="screen" style="display:none;">
+  <h1>Settings</h1>
+  <p class="subtitle">Career slots, safe save management, and quick comfort toggles.</p>
+  <div id="settingsContent" class="settingsPanel"></div>
+  <button class="smallBtn" id="settingsBackBtn" type="button">Back</button>
+</div>
+
+<div id="careerSlotScreen" class="screen careerBlueScreen" style="display:none;">
+  <div class="careerShell">
+    <h1 class="careerTitle">NUEVA CARRERA / CARGAR CARRERA</h1>
+    <div id="careerSlotList"></div>
+    <p class="careerSubtle">En tu nueva carrera, puedes elegir utilizar el sistema de localía y visitante en la liga.</p>
+    <button class="smallBtn" id="careerSlotBackBtn" type="button">Back</button>
+  </div>
+</div>
+
+<div id="careerNationalityScreen" class="screen careerBlueScreen nationalityFieldScreen awaitingPick" style="display:none;">
+  <div id="nationalityTouchTarget" class="nationalityTouchStage" role="button" aria-label="Touch your player to choose nationality">
+    <div class="nationalityMidLine"></div>
+    <div class="nationalityCenterCircle"></div>
+    <div class="nationalityPlayerToken"><span></span></div>
+    <div class="nationalityBallToken"></div>
+    <div class="nationalityTouchHint">TOUCH YOUR PLAYER</div>
+  </div>
+  <div class="careerShell nationalitySheet">
+    <h1 class="careerTitle">ELIGE TU NACIONALIDAD</h1>
+    <p class="careerSubtle">Tu nacionalidad se guarda en tu carrera, estadísticas y pantallas del jugador.</p>
+    <div id="careerNationalityGrid" class="careerFlagGrid"></div>
+    <div class="careerPager">
+      <button class="careerBtn blue" id="careerNationalityPrevBtn" type="button">PREV</button>
+      <span id="careerNationalityPageLabel" class="careerSubtle">1/1</span>
+      <button class="careerBtn blue" id="careerNationalityNextBtn" type="button">NEXT</button>
+    </div>
+    <div class="careerBtnRow">
+      <button class="careerBtn red" id="careerNationalityCancelBtn" type="button">CANCEL</button>
+      <button class="careerBtn green" id="careerNationalityConfirmBtn" type="button">CONFIRM</button>
+    </div>
+  </div>
+</div>
+
+<div id="clubOfferScreen" class="screen careerBlueScreen" style="display:none;">
+  <div class="careerShell">
+    <h1 class="careerTitle">ELIGE TU PRIMER CLUB</h1>
+    <div id="clubOfferList"></div>
+    <button class="smallBtn" id="clubOfferBackBtn" type="button">Back</button>
+  </div>
+</div>
+
+<div id="contractScreen" class="screen careerBlueScreen" style="display:none;">
+  <div class="contractPanel">
+    <button class="smallBtn" id="contractCloseBtn" type="button" style="float:right;">Close</button>
+    <h1 class="careerTitle">CONTRATO</h1>
+    <div id="contractContent"></div>
+  </div>
+</div>
+
+<div id="leagueFormatScreen" class="screen careerBlueScreen" style="display:none;">
+  <div class="careerShell">
+    <h1 class="careerTitle">ELIGE FORMATO DE LIGA</h1>
+    <p class="careerSubtle">Define si la temporada sera larga con ida/vuelta o rapida con partido unico.</p>
+    <div id="leagueFormatContent" class="careerOptionGrid"></div>
+    <div class="careerBtnRow">
+      <button class="careerBtn gray" id="leagueFormatBackBtn" type="button">Atras</button>
+      <button class="careerBtn green" id="leagueFormatConfirmBtn" type="button">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<div id="matchModeScreen" class="screen careerBlueScreen" style="display:none;">
+  <div class="careerShell">
+    <h1 class="careerTitle">CHOOSE MATCH MODE</h1>
+    <p class="careerSubtle">Live usa el gameplay directo actual. Interactive queda como base Mini Soccer Star y se ampliara despues.</p>
+    <div id="matchModeContent" class="careerOptionGrid"></div>
+    <div class="careerBtnRow">
+      <button class="careerBtn gray" id="matchModeBackBtn" type="button">Atras</button>
+      <button class="careerBtn green" id="matchModeConfirmBtn" type="button">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<div id="careerHubScreen" class="screen careerBlueScreen" style="display:none;">
+  <div class="careerShell">
+    <h1 class="careerTitle">CAREER HUB</h1>
+    <div id="careerHubContent"></div>
+  </div>
+</div>
+
+<div id="careerCalendarScreen" class="screen careerBlueScreen" style="display:none;">
+  <div class="careerShell">
+    <h1 class="careerTitle">CALENDARIO</h1>
+    <div id="careerCalendarContent"></div>
+    <button class="smallBtn" id="careerCalendarBackBtn" type="button">Back</button>
+  </div>
+</div>
+
+<div id="careerTableScreen" class="screen careerBlueScreen" style="display:none;">
+  <div class="careerShell">
+    <h1 class="careerTitle">TABLA</h1>
+    <div id="careerTableContent"></div>
+    <button class="smallBtn" id="careerTableBackBtn" type="button">Back</button>
+  </div>
+</div>
+
+<div id="careerStadiumScreen" class="screen careerBlueScreen" style="display:none;">
+  <div class="careerShell">
+    <h1 class="careerTitle">STADIUM</h1>
+    <div id="careerStadiumContent"></div>
+    <button class="smallBtn" id="careerStadiumBackBtn" type="button">Back</button>
+  </div>
+</div>
+
+<div id="careerTeamScreen" class="screen careerBlueScreen" style="display:none;">
+  <div class="careerShell">
+    <h1 class="careerTitle">SHIRT / TEAM</h1>
+    <div id="careerTeamContent"></div>
+    <button class="smallBtn" id="careerTeamBackBtn" type="button">Back</button>
+  </div>
+</div>
+
+<div id="careerLiveTutorialCard" class="careerLiveTutorialCard" style="display:none;">
+  <div id="careerLiveTutorialStep" class="careerLiveTutorialStep">STEP 1/8</div>
+  <div id="careerLiveTutorialTitle" class="careerLiveTutorialTitle">Tutorial</div>
+  <div id="careerLiveTutorialObjective" class="careerLiveTutorialObjective">Use the real training drills to learn the basics.</div>
+</div>
+
+<!-- # STATS HUB: modal opened by the existing Player Stats button; content is rendered by JS. -->
+<div id="statsHubOverlay" aria-hidden="true">
+  <div class="statsHubModal" role="dialog" aria-modal="true" aria-labelledby="statsHubTitle">
+    <div class="statsHubHeader">
+      <div id="statsHubTitle" class="statsHubTitle">Stats Hub</div>
+      <button id="statsHubCloseBtn" class="statsHubClose" type="button" aria-label="Close stats">×</button>
+    </div>
+    <div id="statsHubBody" class="statsHubBody"></div>
+  </div>
+</div>
+
+<div id="configScreen" class="screen" style="display:none;">
+  <h1>Config</h1>
+  <p class="subtitle">Player-facing options for visuals, comfort, and game feel.</p>
+  <div id="configContent" class="configPanel"></div>
+  <button class="smallBtn" id="configBackBtn">Back</button>
+</div>
+
+<div id="shopScreen" class="screen" style="display:none;">
+  <h1 id="shopTitle">Shop</h1>
+  <div class="shopTopBar">
+    <div class="shopGoldPill">Gold: <span id="shopCoinCount">0</span></div>
+    <div class="shopGoldPill">Number: <span id="shopNumberLabel">10</span></div>
+  </div>
+  <div class="shopPreviewWrap" aria-label="Current player look preview">
+    <canvas id="shopPlayerPreview" width="220" height="220"></canvas>
+  </div>
+  <p class="subtitle" id="shopSubtitle">Buy once, keep forever. Equip your player, team, and match gear.</p>
+  <div id="shopContent" class="shopContent"></div>
+  <button class="smallBtn" id="shopBackBtn">Back</button>
+</div>
+
+<div id="codeScreen" class="screen" style="display:none;">
+  <h1>Codes</h1>
+  <p class="subtitle">Enter a code for bonus options and saved-player tools.</p>
+  <div class="codePanel">
+    <input id="codeInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Write code here" />
+    <button class="modeBtn" id="codeSubmitBtn">ENTER</button>
+    <div id="codeStatus"></div>
+  </div>
+  <button class="smallBtn" id="codeBackBtn">Back</button>
+</div>
+
+
+<div id="trainingScreen" class="screen" style="display:none;">
+  <h1>Training</h1>
+  <p class="subtitle">Pick a training type. Solo play opens the field; stat practices improve your player progression.</p>
+  <label class="subtitle" for="trainingEnemyModeSelect" style="display:block;margin-bottom:8px;">Solo enemy behavior</label>
+  <select id="trainingEnemyModeSelect" class="shopInput" style="font-size:16px;margin-bottom:12px;">
+    <option value="still">Still</option>
+    <option value="dumb">Moving Dumb AI</option>
+    <option value="normal">Moving Normal AI</option>
+    <option value="hard">Moving Hard AI</option>
+  </select>
+  <div class="trainingGrid">
+    <button class="modeBtn" id="aloneTrainingBtn">ALONE PLAYING</button>
+    <button class="trainingOptionBtn trainingPlaceholder" data-training="PAC">PAC PRACTICE</button>
+    <button class="trainingOptionBtn trainingPlaceholder" data-training="SHO">SHO PRACTICE</button>
+    <button class="trainingOptionBtn trainingPlaceholder" data-training="PAS">PAS PRACTICE</button>
+    <button class="trainingOptionBtn trainingPlaceholder" data-training="DRI">DRI PRACTICE</button>
+    <button class="trainingOptionBtn trainingPlaceholder" data-training="DEF">DEF PRACTICE</button>
+    <button class="trainingOptionBtn trainingPlaceholder" data-training="PHY">PHY PRACTICE</button>
+  </div>
+  <div id="trainingStatus"></div>
+  <button class="smallBtn" id="trainingBackBtn">Back</button>
+</div>
+
+<div id="modeScreen" class="screen" style="display:none;">
+  <h1>Choose Style</h1>
+  <p class="subtitle">Live = direct control. Interactive = your team moves automatically and you command actions.</p>
+  <h2>Difficulty</h2>
+  <div class="difficultyRow">
+    <button class="difficultyBtn" data-difficulty="easy">EASY</button>
+    <button class="difficultyBtn selected" data-difficulty="normal">NORMAL</button>
+    <button class="difficultyBtn" data-difficulty="hard">HARD</button>
+  </div>
+  <div id="difficultyHint" class="difficultyHint">Normal: balanced AI, decent goalkeepers, normal passing and tackling.</div>
+  <h2>Field</h2>
+  <div class="difficultyRow">
+    <button class="fieldBtn selected" data-field="park">PARK FIELD</button>
+    <button class="fieldBtn" data-field="normal">NORMAL FIELD</button>
+    <button class="fieldBtn" data-field="eleven">11-SIZE FIELD</button>
+  </div>
+  <h2>Grass</h2>
+  <div class="difficultyRow">
+    <button class="fieldBtn grassBtn selected" data-grass="natural">NATURAL</button>
+    <button class="fieldBtn grassBtn" data-grass="turf">TURF</button>
+    <button class="fieldBtn grassBtn" data-grass="hybrid">HYBRID</button>
+  </div>
+  <button class="modeBtn" id="liveBtn">LIVE MATCH</button>
+  <button class="modeBtn alt" id="interactiveBtn">INTERACTIVE MATCH</button>
+  <button class="smallBtn" id="modeBackBtn">Back</button>
+</div>
+<button id="debugToolsBtn" type="button">DEBUG</button>
+<div id="debugMenuOverlay" aria-hidden="true">
+  <div id="debugMenuPanel" role="dialog" aria-modal="true" aria-labelledby="debugMenuTitle">
+    <div class="debugMenuHeader">
+      <h2 id="debugMenuTitle" style="margin:0;font-size:22px;">Debug Menu</h2>
+      <button class="smallBtn" id="debugMenuCloseBtn" type="button">Close</button>
+    </div>
+    <div id="debugMenuBody"></div>
+  </div>
+</div>
+
+<!-- # IN-GAME CONTROLS: shown only during matches/training. -->
+<div id="controls">
+  <button id="backBtn">Menu</button>
+  <button id="pauseBtn">Pause</button>
+  <button id="fullscreenBtn">Fullscreen</button>
+  <div id="modeLabel">LIVE · NORMAL</div>
+  <div id="joystickBase"><div id="joystickKnob"></div></div>
+  <div id="buttonCluster">
+    <button class="actionBtn" id="shootBtn">SHOOT</button>
+    <div id="dribbleStack">
+      <div id="passRunRow">
+        <button class="actionBtn miniActionBtn" id="passBtn">PASS</button>
+        <button class="actionBtn miniActionBtn" id="runBtn">RUN</button>
+        <button class="actionBtn miniActionBtn" id="talkBtn">TALK</button>
+      </div>
+      <button class="actionBtn" id="dribbleBtn">TACKLE</button>
+    </div>
+    <button class="actionBtn" id="jumpBtn" style="display:none;background:linear-gradient(#62e6ff,#147ea0);color:#031923;">JUMP</button>
+    <button class="actionBtn" id="scorpionBtn" style="display:none;background:linear-gradient(#ff5a5a,#7b0f22);color:#fff;">SCORP</button>
+    <button class="actionBtn" id="volleyBtn" style="display:none;background:linear-gradient(#ffef6a,#d08300);color:#201500;">VOLLEY</button>
+  </div>
+  <div id="emojiPalette" aria-hidden="true">
+    <button class="emojiChoiceBtn" type="button" data-user-emoji="⚽">⚽</button>
+    <button class="emojiChoiceBtn" type="button" data-user-emoji="💬">💬</button>
+    <button class="emojiChoiceBtn" type="button" data-user-emoji="👉">👉</button>
+    <button class="emojiChoiceBtn" type="button" data-user-emoji="👀">👀</button>
+    <button class="emojiChoiceBtn" type="button" data-user-emoji="😄">😄</button>
+    <button class="emojiChoiceBtn" type="button" data-user-emoji="😡">😡</button>
+    <button class="emojiChoiceBtn" type="button" data-user-emoji="😰">😰</button>
+    <button class="emojiChoiceBtn" type="button" data-user-emoji="👍">👍</button>
+  </div>
+</div>
+<div id="message"></div>
+
+<!-- # PAUSE MENU: replaces the old always-visible Menu button. -->
+<div id="pauseMenu" class="screen" style="display:none;">
+  <div class="pauseCard">
+    <h1 style="font-size:clamp(28px,6vw,48px);">Paused</h1>
+    <div id="pauseInfo" style="font-size:12px;opacity:.9;line-height:1.28;max-width:min(76vw,330px);white-space:normal;overflow-wrap:anywhere;"></div>
+    <button class="modeBtn" id="resumePauseBtn">RESUME</button>
+    <button class="smallBtn" id="pauseFullscreenBtn">FULLSCREEN</button>
+    <button class="smallBtn" id="pauseMainMenuBtn">MAIN MENU</button>
+  </div>
+</div>
+
+<div id="halfTimeScreen" class="screen" style="display:none;">
+  <div class="halfTimeCard">
+    <h1 style="font-size:clamp(30px,7vw,52px);">HALF TIME</h1>
+    <p class="subtitle" id="halfTimeScore">Blue 0 - 0 Red</p>
+    <div id="halfTimeStats" style="font-size:14px;opacity:.9;margin-bottom:12px;"></div>
+    <button class="modeBtn" id="halfTimeContinueBtn">CONTINUE</button>
+  </div>
+</div>
+
+<div id="penaltyScreen" class="screen" style="display:none;">
+  <div class="penaltyCard">
+    <h1 style="font-size:clamp(27px,6vw,48px);">PENALTY SHOOTOUT</h1>
+    <div class="penaltyGrid">
+      <div><div>BLUE</div><div class="penaltyScore" id="penaltyBlueScore">0</div></div>
+      <div><div>RED</div><div class="penaltyScore" id="penaltyRedScore">0</div></div>
+    </div>
+    <div id="penaltyStatus" style="margin:8px 0;font-size:18px;min-height:24px;">Blue to shoot</div>
+    <div id="penaltyControls" class="penaltyControls">
+      <button id="penaltyLeftBtn" class="modeBtn">← LEFT</button>
+      <button id="penaltyCenterBtn" class="modeBtn selected">CENTER</button>
+      <button id="penaltyRightBtn" class="modeBtn">RIGHT →</button>
+    </div>
+    <div id="penaltyPowerBar"><div id="penaltyPowerFill"></div></div>
+    <button id="penaltyShootBtn" class="modeBtn" style="margin-top:16px;">SHOOT</button>
+  </div>
+</div>
+<script src="./config.js"></script>
+<script src="./game.js"></script>
+</body>
+</html>
